@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it together with the paper.
+title: Code for An explicit model of effective repetitions and cluster sets
+type: software
+authors:
+  - family-names: Globlek
+    given-names: Fran
+    email: fran.globlek@fer.unizg.hr
+    affiliation: University of Zagreb, Faculty of Electrical Engineering and Computing
+version: 1.0.0
+repository-code: https://github.com/fgloblek/effective-repetitions-paper
+license: AGPL-3.0-or-later
+preferred-citation:
+  type: article
+  title: An explicit model of effective repetitions and cluster sets
+  authors:
+    - family-names: Globlek
+      given-names: Fran
+  year: 2026

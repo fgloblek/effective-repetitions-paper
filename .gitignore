@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.nbi
+*.nbc
+.pytest_cache/
+.venv/
+.DS_Store
+data/growth.csv
