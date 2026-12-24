@@ -11,7 +11,7 @@ python fit.py             # checks the fit of the nine parameters               
 python simulate.py        # every simulated number, among them Fig. 3              2 minutes
 python link.py            # how the full model leads to the simple one             seconds
 python session_rule.py    # the hand rule for whole sessions                       seconds
-python other_numbers.py   # Table 2, slow lifts and other single numbers          40 seconds
+python other_numbers.py   # Table 2, slow lifts and other single numbers          1 minute 
 python growth.py          # growth against dose, 61 studies (needs the data below) seconds
 python logarithm.py       # a logarithm or a sigmoid (needs the data below)        seconds
 python figures.py         # Figs. 1 to 5 and C1                                    seconds
@@ -34,7 +34,7 @@ The scripts are independent of each other, because the results are included. The
 | 13 variants, the trial of myo-reps, holds and slow lifts | `simulate.py` | `results/numbers.json` |
 | Appendices A and D, why the force hardly changes and how the full model leads to the simple one | `link.py` | `results/link.json` |
 | parts of a set in time and dose, Eq. 3 for an exercise that is hard at the top | `link.py` | `results/link.json`, `curves` |
-| Table 2, a week of training | `other_numbers.py` | `results/other_numbers.json`, `week` |
+| Table 2, a week of training, and the known programs | `other_numbers.py` | `results/other_numbers.json`, `week` |
 | slow lifts, dose with lowering, the size of a load drop, the trials of drop sets, the size of the next study and other single numbers | `other_numbers.py` | `results/other_numbers.json` |
 | Appendix E, whole sessions by hand | `session_rule.py` | `results/session_rule.json` |
 

@@ -54,27 +54,46 @@ def shortest_pause(b, w, state):
     return hi
 
 
-def sets_to_failure(b, parts):
-    "dose in fresh sets of a session: (repetition maximum, sets, seconds of rest before each) one after the other"
+def session(b, sets):
+    "dose in fresh sets of a session: (repetitions, seconds of rest before the set), each to failure at the load that allows them"
     state, dose = b.fresh, 0.
-    for k, (n, rest) in enumerate((n, rest) for n, sets, rest in parts for _ in range(sets)):
-        table, _, state = b.do(b.rm_load(n), b.rest(state, rest) if k else state)
+    for reps, rest in sets:
+        state, lo, hi = b.rest(state, rest), .2, 1.
+        for _ in range(14):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if b.count(mid, state) >= reps + .5 else (lo, mid)
+        table, _, state = b.do(lo, state)
         dose += sum(q[3] for q in table)
     return dose / b.fresh_set()
 
 
+def programs(b):
+    """The programs compared with Table 2, in fresh sets a week for the chest, with the repetitions and rests of the sources.
+    Trudel: one rest-pause set 75 to 92 times a year. Stevenson, three volume tiers: loading sets of 6 to 12 with 90 s of
+    rest, pump sets of 15 to 25 in turn with the back, Muscle Rounds with 5 to 10 min. McDonald, twice a week: four sets of 6
+    to 8 with 3 min and two or three of 12 to 15 with 1 min. Mentzer, Heavy Duty every four days: one or two supersets of flyes
+    and incline press and two sets of dips, 6 to 8 repetitions, resting only to catch breath. Jones, The Ideal Workout: dips
+    and a machine on Monday and Wednesday, bench press and a machine on Friday. Mentzer's later routine is given in sets."""
+    one = run(b, PRESETS["restpause"], blocks=1).dose
+    rounds = lambda k: run(b, replace(PRESETS["musclerounds"], rest=450), blocks=k).dose
+    tier = lambda load, pump, k: session(b, [(9, 90)] * load) + session(b, [(20, 120)] * pump) + rounds(k)
+    heavy_duty = lambda k, rest: 7 / 4 * session(b, [(7, rest), (7, 4)] * k + [(7, rest)] * 2)
+    return dict(trudel=[n / 52 * one for n in (75, 92)], stevenson=[tier(1, 1, 1), tier(2, 2, 2), tier(4, 2, 3)],
+                mcdonald=[2 * session(b, [(7, 180)] * 4 + [(13, 60)] * k) for k in (2, 3)], heavy_duty=[heavy_duty(1, 60), heavy_duty(2, 120)],
+                jones=2 * session(b, [(15, 0), (12, 180)]) + session(b, [(10, 0), (8, 180), (6, 180), (10, 180), (8, 180)]), mentzer_later_sets=2 * 7 / 16)
+
+
 def week(b, goal, muscles=8):
-    """Table 2: a week of training for eight muscles with 1, 2 and 4 sessions per muscle at the goal of Fig. 3, and four
-    known programs in fresh sets a week. Growth is 0.402 ln(1 + dose), minutes are sets and rests only."""
+    """Table 2: a week of training for eight muscles with 1, 2 and 4 times the goal of Fig. 3. Growth is 0.402 ln(1 + dose),
+    minutes are sets and rests only. Straight sets are done three at a time, the others one at a time: 1.5, 3 and 6 sets of
+    rest-pause and 1, 2 and 4 of the other two."""
     plan = lambda sessions, s: dict(dose=sessions * s.dose, growth=.402 * log(1 + sessions * s.dose), minutes=muscles * sessions * s.minutes)
     fig3 = {k: run(b, PRESETS[k], goal=goal) for k in ("straight3", "restpause", "pitt", "singles6")}
-    one, rounds = run(b, PRESETS["restpause"], blocks=1), run(b, PRESETS["musclerounds"], blocks=2)
+    one = run(b, PRESETS["restpause"], blocks=1)
     table = {name: dict(goal=n * goal, growth=.402 * log(1 + n * goal), of_twenty_sets=.402 * log(1 + n * goal) / (.335 * log(21)), straight=plan(n, fig3["straight3"]),
                         pitt=plan(n, fig3["pitt"]), singles6=plan(n, fig3["singles6"])) for name, n in (("low", 1), ("good", 2), ("high", 4))}
-    table["low"]["restpause"], table["good"]["restpause"], table["high"]["restpause"] = plan(1.5, one), plan(3, one), plan(4, fig3["restpause"])
-    return dict(table=table, one_rest_pause_set=dict(dose=one.dose, minutes=one.minutes), two_rest_pause_sets_every_five_days=plan(7 / 5, fig3["restpause"]),
-                programs=dict(trudel=[q / 52 * one.dose for q in (75, 92)], stevenson=sets_to_failure(b, [(10, 2, 180)]) + sets_to_failure(b, [(20, 2, 120)]) + rounds.dose,
-                              mcdonald=[2 * sets_to_failure(b, [(8, 4, 180), (15, k, 60)]) for k in (2, 3)], mentzer_sets=2 * 7 / 16))
+    table["low"]["restpause"], table["good"]["restpause"], table["high"]["restpause"] = (plan(n, one) for n in (1.5, 3, 6))
+    return dict(table=table, one_rest_pause_set=dict(dose=one.dose, minutes=one.minutes), two_rest_pause_sets_every_five_days=plan(7 / 5, fig3["restpause"]), programs=programs(b))
 
 
 def people(goal, part=.2, weeks=10):
